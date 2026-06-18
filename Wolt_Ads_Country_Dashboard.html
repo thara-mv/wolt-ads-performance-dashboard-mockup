@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wolt Ads & Promotions — Country Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --wolt-blue:#009DE0; --wolt-blue-dark:#0080B8; --wolt-blue-light:#E5F5FC;
+    --ink-900:#0E1116; --ink-700:#3A3F47; --ink-500:#6B7280;
+    --ink-400:#9AA0A8; --ink-300:#D1D5DB; --line:#E8EAED; --line-soft:#F1F3F5;
+    --bg:#FAFAFA; --surface:#FFFFFF;
+    --green:#1B7F3A; --green-bg:#E8F5EC;
+    --amber:#9A6116; --amber-bg:#FBF1DC;
+    --red:#B42318; --red-bg:#FDE7E4;
+    --purple:#5046B3; --purple-bg:#EFEDFE;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Inter',-apple-system,system-ui,sans-serif;background:var(--bg);color:var(--ink-900);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  .app{max-width:1340px;margin:0 auto;padding:20px 32px 60px}
+
+  /* Header */
+  .topbar{display:flex;align-items:center;gap:14px;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:20px;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:10px}
+  .logo-mark{width:36px;height:36px;background:var(--wolt-blue);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:18px;letter-spacing:-.5px}
+  .logo-text{font-weight:600;font-size:15px;letter-spacing:-.2px}
+  .logo-text .sub{display:block;font-weight:400;font-size:11px;color:var(--ink-500)}
+  .topbar-spacer{flex:1;min-width:20px}
+  .meta{font-size:12px;color:var(--ink-500);display:flex;align-items:center;gap:8px}
+  .meta .dot{width:6px;height:6px;background:var(--green);border-radius:50%;animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+
+  /* Country toggle */
+  .country-toggle{display:flex;gap:6px;align-items:center;background:#fff;padding:5px;border-radius:24px;border:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .country-pill{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:20px;font-size:12px;font-weight:500;color:var(--ink-700);cursor:pointer;transition:all .15s;border:none;background:transparent;font-family:inherit;white-space:nowrap}
+  .country-pill:hover:not(.active){background:var(--line-soft)}
+  .country-pill .flag{font-size:14px}
+  .country-pill.active{background:var(--wolt-blue);color:#fff;font-weight:600}
+
+  /* Title block */
+  .title-block{margin-bottom:22px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+  .title{font-size:22px;font-weight:600;letter-spacing:-.4px;margin-bottom:4px}
+  .subtitle{font-size:13px;color:var(--ink-500)}
+  .market-context{text-align:right;font-size:11px;color:var(--ink-500);max-width:380px;line-height:1.55}
+  .market-context strong{color:var(--ink-900);font-weight:600;font-size:12px;display:block;margin-bottom:2px}
+
+  /* Hero KPI strip */
+  .hero-kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:24px}
+  .kpi-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .kpi-card.primary{background:linear-gradient(135deg,var(--wolt-blue) 0%,var(--wolt-blue-dark) 100%);border:none;color:#fff}
+  .kpi-card.primary .kpi-lbl,.kpi-card.primary .kpi-sub{color:rgba(255,255,255,0.85)}
+  .kpi-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-500);font-weight:600;margin-bottom:6px}
+  .kpi-val{font-size:22px;font-weight:600;letter-spacing:-.3px;font-variant-numeric:tabular-nums;line-height:1.1;margin-bottom:4px}
+  .kpi-sub{font-size:11px;color:var(--ink-500)}
+  .kpi-sub .chip{display:inline-block;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:600;margin-right:4px}
+  .chip.pos{background:var(--green-bg);color:var(--green)}
+  .chip.neg{background:var(--red-bg);color:var(--red)}
+  .chip.flat{background:var(--line-soft);color:var(--ink-500)}
+  .kpi-card.primary .chip.pos{background:rgba(255,255,255,0.2);color:#fff}
+
+  /* Section structure */
+  .section{margin-bottom:28px}
+  .section-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+  .section-title{font-size:15px;font-weight:600;color:var(--ink-900)}
+  .section-meta{font-size:11px;color:var(--ink-500);text-transform:uppercase;letter-spacing:.06em;font-weight:500}
+
+  /* Engine cards */
+  .engine-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .engine-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px;position:relative}
+  .engine-header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .engine-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0}
+  .engine-name{font-size:14px;font-weight:600}
+  .engine-tagline{font-size:11px;color:var(--ink-500)}
+  .engine-rev{font-size:24px;font-weight:600;letter-spacing:-.3px;margin-bottom:2px;font-variant-numeric:tabular-nums}
+  .engine-period-row{display:flex;gap:14px;font-size:11px;color:var(--ink-500);margin-top:8px;padding-top:10px;border-top:1px dashed var(--line)}
+  .engine-period-row div span{display:block;font-weight:600;color:var(--ink-900);font-size:12px;margin-top:1px}
+  .engine-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line-soft)}
+  .engine-meta-item{display:flex;flex-direction:column;gap:1px}
+  .engine-meta-item .l{font-size:10px;color:var(--ink-500);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+  .engine-meta-item .v{font-size:13px;font-weight:600;color:var(--ink-900);font-variant-numeric:tabular-nums}
+  .sparkline{position:absolute;top:14px;right:14px;width:100px;height:36px}
+
+  /* Charts row */
+  .charts-row{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+  .chart-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+  .chart-card-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+  .chart-title{font-size:13px;font-weight:600;color:var(--ink-900)}
+  .chart-eyebrow{font-size:11px;color:var(--ink-500);text-transform:uppercase;letter-spacing:.06em;font-weight:500}
+  .chart-wrap{position:relative;width:100%;height:230px}
+  .chart-legend{display:flex;gap:14px;margin-bottom:10px;font-size:11px;color:var(--ink-500)}
+  .chart-legend .sq{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:5px;vertical-align:-1px}
+
+  /* Scorecard */
+  .scorecard-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+  .panel-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+  .panel-title{font-size:13px;font-weight:600;color:var(--ink-900)}
+  .panel-meta{font-size:11px;color:var(--ink-500)}
+
+  /* Tables */
+  .table{width:100%;border-collapse:collapse;font-size:12px}
+  .table th{text-align:left;font-weight:600;color:var(--ink-500);font-size:10px;text-transform:uppercase;letter-spacing:.05em;padding:8px 8px 8px 0;border-bottom:1px solid var(--line)}
+  .table th.r{text-align:right}
+  .table td{padding:9px 8px 9px 0;border-bottom:1px solid var(--line-soft);font-variant-numeric:tabular-nums}
+  .table td.r{text-align:right;font-weight:500}
+  .table tr:last-child td{border-bottom:none}
+  .table .seg{display:inline-block;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:500;margin-right:6px}
+  .seg.nb{background:#EFEDFE;color:#5046B3}
+  .seg.mm{background:#E5F5FC;color:#0080B8}
+  .seg.smb{background:#E8F5EC;color:var(--green)}
+
+  /* Pan-EU brand table */
+  .pan-eu-row{display:grid;grid-template-columns:1.2fr 1fr 1fr 60px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line-soft);font-size:12px;font-variant-numeric:tabular-nums}
+  .pan-eu-row:last-child{border-bottom:none}
+  .pan-eu-row .brand{font-weight:600;color:var(--ink-900)}
+  .pan-eu-row .brand .cat{display:block;font-weight:400;font-size:10px;color:var(--ink-500)}
+  .delivery-bar{position:relative;height:8px;background:var(--line-soft);border-radius:4px;overflow:hidden}
+  .delivery-bar .actual{position:absolute;top:0;left:0;bottom:0;background:var(--wolt-blue);border-radius:4px;transition:width .3s}
+  .delivery-bar .expected{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink-700)}
+  .delta-pill{font-size:10px;font-weight:600;padding:2px 6px;border-radius:4px;text-align:center}
+  .delta-pill.pos{background:var(--green-bg);color:var(--green)}
+  .delta-pill.neg{background:var(--red-bg);color:var(--red)}
+  .delta-pill.flat{background:var(--line-soft);color:var(--ink-500)}
+
+  /* Mini metrics inside panels */
+  .mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .mini-metric .l{font-size:10px;text-transform:uppercase;color:var(--ink-500);font-weight:600;letter-spacing:.05em;margin-bottom:4px}
+  .mini-metric .v{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+  .mini-metric .x{font-size:11px;font-weight:500}
+  .mini-metric .x.g{color:var(--green)}
+  .mini-metric .x.a{color:var(--amber)}
+  .mini-metric .x.n{color:var(--ink-500)}
+
+  /* Simulation panel */
+  .sim-panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin-top:8px}
+  .sim-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+  .sim-title{font-size:15px;font-weight:600}
+  .sim-sub{font-size:11px;color:var(--ink-500)}
+
+  /* Scenario presets */
+  .presets{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+  .preset-btn{font-family:inherit;font-size:12px;font-weight:500;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink-700);cursor:pointer;transition:all .15s}
+  .preset-btn:hover{border-color:var(--wolt-blue);color:var(--wolt-blue)}
+  .preset-btn.active{background:var(--wolt-blue);color:#fff;border-color:var(--wolt-blue)}
+
+  .sim-layout{display:grid;grid-template-columns:1.5fr 1fr;gap:24px}
+  .sim-controls{display:flex;flex-direction:column;gap:16px}
+  .sim-group{}
+  .sim-group-title{font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:600;color:var(--ink-700);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+  .sim-group-title .dot{width:8px;height:8px;border-radius:50%}
+  .sim-group.local .dot{background:var(--wolt-blue)}
+  .sim-group.influence .dot{background:var(--purple)}
+  .sim-group.fixed .dot{background:var(--ink-400)}
+  .sim-group-meta{font-size:10px;color:var(--ink-500);font-weight:400;text-transform:none;letter-spacing:0;margin-left:auto}
+  .slider-row{display:grid;grid-template-columns:1fr 220px 70px;gap:12px;align-items:center;padding:8px 0;font-size:12px}
+  .slider-row .lbl{color:var(--ink-700)}
+  .slider-row .lbl.disabled{color:var(--ink-400)}
+  .slider-row .lbl-sub{display:block;font-size:10px;color:var(--ink-500)}
+  .slider-row input[type=range]{width:100%;height:4px;-webkit-appearance:none;appearance:none;background:var(--line);border-radius:2px;outline:none}
+  .slider-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;background:var(--wolt-blue);border-radius:50%;cursor:pointer;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+  .slider-row input[type=range]::-moz-range-thumb{width:14px;height:14px;background:var(--wolt-blue);border-radius:50%;cursor:pointer;border:2px solid #fff}
+  .slider-row.influence input[type=range]::-webkit-slider-thumb{background:var(--purple)}
+  .slider-row.influence input[type=range]::-moz-range-thumb{background:var(--purple)}
+  .slider-row.fixed input[type=range]{background:var(--line-soft)}
+  .slider-row.fixed input[type=range]::-webkit-slider-thumb{background:var(--ink-400)}
+  .slider-row .val{font-size:12px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+  .slider-row.fixed .val{color:var(--ink-400)}
+
+  /* Impact card */
+  .impact-card{background:linear-gradient(135deg,#0E1116 0%,#1f2937 100%);color:#fff;border-radius:12px;padding:22px 24px;display:flex;flex-direction:column;gap:14px;height:fit-content;position:sticky;top:20px}
+  .impact-head{display:flex;justify-content:space-between;align-items:baseline}
+  .impact-title{font-size:13px;font-weight:600}
+  .impact-eyebrow{font-size:10px;color:rgba(255,255,255,0.6);text-transform:uppercase;letter-spacing:.06em;font-weight:500}
+  .impact-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .impact-metric{background:rgba(255,255,255,0.06);border-radius:8px;padding:12px 14px}
+  .impact-metric.wide{grid-column:1/-1}
+  .impact-metric .lbl{font-size:10px;color:rgba(255,255,255,0.6);text-transform:uppercase;letter-spacing:.05em;font-weight:500;margin-bottom:4px}
+  .impact-metric .val{font-size:17px;font-weight:600;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+  .impact-metric .delta{font-size:11px;margin-top:2px;color:rgba(255,255,255,0.85)}
+  .impact-metric .delta.pos{color:#5DD68C}
+  .impact-metric .delta.neg{color:#F87171}
+  .reset-link{font-size:11px;color:rgba(255,255,255,0.6);background:none;border:1px solid rgba(255,255,255,0.2);padding:5px 10px;border-radius:6px;cursor:pointer;font-family:inherit}
+  .reset-link:hover{background:rgba(255,255,255,0.1)}
+  .lever-counter{font-size:10px;color:rgba(255,255,255,0.5);text-align:center;padding-top:6px;border-top:1px solid rgba(255,255,255,0.1)}
+
+  /* Reconciliation panel inside simulator */
+  .recon-panel{margin-top:16px;padding-top:16px;border-top:1px dashed var(--line)}
+  .recon-title{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-700);font-weight:600;margin-bottom:8px}
+  .recon-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:11px}
+  .recon-row .lbl{color:var(--ink-700)}
+  .recon-row .status{font-weight:600;display:inline-flex;align-items:center;gap:6px;font-size:10px;text-transform:uppercase;letter-spacing:.04em}
+  .recon-row .status.pass{color:var(--green)}
+  .recon-row .status.flag{color:var(--amber)}
+  .recon-row .status.fail{color:var(--red)}
+  .recon-row .check-dot{width:7px;height:7px;border-radius:50%}
+  .recon-row .status.pass .check-dot{background:var(--green)}
+  .recon-row .status.flag .check-dot{background:var(--amber)}
+  .recon-row .status.fail .check-dot{background:var(--red)}
+
+  /* Forward view */
+  .forward-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  .forward-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+  .forward-card h4{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-500);font-weight:600;margin-bottom:10px}
+  .forward-card .item{padding:8px 0;font-size:12px;border-bottom:1px solid var(--line-soft);display:flex;justify-content:space-between;gap:8px}
+  .forward-card .item:last-child{border-bottom:none}
+  .forward-card .item .lbl{color:var(--ink-700);flex:1}
+  .forward-card .item .val{font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink-900)}
+
+  .footer-note{font-size:11px;color:var(--ink-400);margin-top:24px;text-align:center}
+
+  @media (max-width:1100px){
+    .hero-kpis{grid-template-columns:repeat(3,1fr)}
+    .engine-cards{grid-template-columns:1fr}
+    .charts-row{grid-template-columns:1fr}
+    .scorecard-grid{grid-template-columns:1fr}
+    .sim-layout{grid-template-columns:1fr}
+    .forward-grid{grid-template-columns:1fr}
+    .title-block{flex-direction:column;align-items:flex-start}
+    .market-context{text-align:left;max-width:none}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="logo">
+      <div class="logo-mark">W</div>
+      <div class="logo-text">Wolt Ads &amp; Promotions<span class="sub">Country P&amp;L Dashboard</span></div>
+    </div>
+    <div class="topbar-spacer"></div>
+    <div class="country-toggle" id="countryToggle">
+      <!-- Country pills injected by JS -->
+    </div>
+    <div class="meta"><span class="dot"></span>Live · as of 15 June 2026</div>
+  </div>
+
+  <div class="title-block">
+    <div>
+      <div class="title" id="page-title">Germany country P&amp;L &amp; growth simulator</div>
+      <div class="subtitle">Three-engine performance · merchant network health · pan-EU brand context · scenario simulation</div>
+    </div>
+    <div class="market-context" id="market-context">
+      <strong>Market context</strong>
+      <span id="market-context-body">—</span>
+    </div>
+  </div>
+
+  <!-- HERO KPIs -->
+  <div class="hero-kpis">
+    <div class="kpi-card primary">
+      <div class="kpi-lbl">Total revenue YTD</div>
+      <div class="kpi-val" id="kpi-revenue">—</div>
+      <div class="kpi-sub" id="kpi-revenue-sub"><span class="chip pos">—</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-lbl">Active advertisers</div>
+      <div class="kpi-val" id="kpi-advertisers">—</div>
+      <div class="kpi-sub" id="kpi-advertisers-sub">—</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-lbl">EBITDA contribution</div>
+      <div class="kpi-val" id="kpi-ebitda">—</div>
+      <div class="kpi-sub" id="kpi-ebitda-sub"><span class="chip pos">—</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-lbl">Achieved ROAS</div>
+      <div class="kpi-val" id="kpi-roas">—</div>
+      <div class="kpi-sub" id="kpi-roas-sub"><span class="chip pos">—</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-lbl">Q3 pipeline coverage</div>
+      <div class="kpi-val" id="kpi-pipeline">—</div>
+      <div class="kpi-sub" id="kpi-pipeline-sub"><span class="chip flat">—</span></div>
+    </div>
+  </div>
+
+  <!-- ENGINE PERFORMANCE -->
+  <div class="section">
+    <div class="section-head">
+      <div>
+        <div class="section-title">Engine performance</div>
+        <div style="font-size:11px;color:var(--ink-500);margin-top:2px">Country-delivered revenue (excludes pan-EU booking re-allocations)</div>
+      </div>
+      <div class="section-meta">YTD · vs plan · vs LY</div>
+    </div>
+
+    <div class="engine-cards">
+      <div class="engine-card">
+        <div class="engine-header">
+          <div class="engine-icon" style="background:var(--purple)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          </div>
+          <div>
+            <div class="engine-name">Wolt Ads for Merchants</div>
+            <div class="engine-tagline">Sponsored Listings · pay-per-order auction</div>
+          </div>
+        </div>
+        <canvas class="sparkline" id="spark-ma"></canvas>
+        <div class="engine-rev" id="eng-ma-rev">—</div>
+        <div style="font-size:11px;color:var(--ink-500)" id="eng-ma-chips">—</div>
+        <div class="engine-period-row">
+          <div>MTD<span id="eng-ma-mtd">—</span></div>
+          <div>QTD<span id="eng-ma-qtd">—</span></div>
+        </div>
+        <div class="engine-meta">
+          <div class="engine-meta-item"><div class="l">Active merchants</div><div class="v" id="eng-ma-merchants">—</div></div>
+          <div class="engine-meta-item"><div class="l">Avg ROAS</div><div class="v" id="eng-ma-roas">—</div></div>
+        </div>
+      </div>
+
+      <div class="engine-card">
+        <div class="engine-header">
+          <div class="engine-icon" style="background:var(--wolt-blue)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          </div>
+          <div>
+            <div class="engine-name">Wolt Ads for Brands</div>
+            <div class="engine-tagline">Retail Media · CPC / CPM auction</div>
+          </div>
+        </div>
+        <canvas class="sparkline" id="spark-ba"></canvas>
+        <div class="engine-rev" id="eng-ba-rev">—</div>
+        <div style="font-size:11px;color:var(--ink-500)" id="eng-ba-chips">—</div>
+        <div class="engine-period-row">
+          <div>MTD<span id="eng-ba-mtd">—</span></div>
+          <div>QTD<span id="eng-ba-qtd">—</span></div>
+        </div>
+        <div class="engine-meta">
+          <div class="engine-meta-item"><div class="l">Active brands</div><div class="v" id="eng-ba-brands">—</div></div>
+          <div class="engine-meta-item"><div class="l">Pan-EU share</div><div class="v" id="eng-ba-share">—</div></div>
+        </div>
+      </div>
+
+      <div class="engine-card">
+        <div class="engine-header">
+          <div class="engine-icon" style="background:var(--green)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15 8.5 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 9 8.5 12 2"/></svg>
+          </div>
+          <div>
+            <div class="engine-name">Promotions</div>
+            <div class="engine-tagline">Price Off · BOGO · Discounts</div>
+          </div>
+        </div>
+        <canvas class="sparkline" id="spark-pr"></canvas>
+        <div class="engine-rev" id="eng-pr-rev">—</div>
+        <div style="font-size:11px;color:var(--ink-500)" id="eng-pr-chips">—</div>
+        <div class="engine-period-row">
+          <div>MTD<span id="eng-pr-mtd">—</span></div>
+          <div>QTD<span id="eng-pr-qtd">—</span></div>
+        </div>
+        <div class="engine-meta">
+          <div class="engine-meta-item"><div class="l">Active campaigns</div><div class="v" id="eng-pr-campaigns">—</div></div>
+          <div class="engine-meta-item"><div class="l">Redemption rate</div><div class="v" id="eng-pr-redemption">—</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="section">
+    <div class="charts-row">
+      <div class="chart-card">
+        <div class="chart-card-head">
+          <div class="chart-title">Revenue trend by engine — last 12 months</div>
+          <div class="chart-eyebrow">€M monthly</div>
+        </div>
+        <div class="chart-legend">
+          <span><span class="sq" style="background:#5046B3"></span>Merchant Ads</span>
+          <span><span class="sq" style="background:#009DE0"></span>Brand Ads</span>
+          <span><span class="sq" style="background:#1B7F3A"></span>Promotions</span>
+        </div>
+        <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-head">
+          <div class="chart-title">Revenue mix YTD</div>
+          <div class="chart-eyebrow">Engine share</div>
+        </div>
+        <div class="chart-wrap"><canvas id="mixChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OPERATIONAL SCORECARD -->
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title">Operational scorecard</div>
+      <div class="section-meta">Merchant network · pan-EU brand context</div>
+    </div>
+
+    <div class="scorecard-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Top 10 advertisers by spend (YTD)</div>
+          <div class="panel-meta" id="top-advertisers-meta">—</div>
+        </div>
+        <table class="table">
+          <thead><tr><th>Advertiser</th><th>Segment</th><th class="r">YTD spend</th><th class="r">ROAS</th></tr></thead>
+          <tbody id="top-advertisers-body"></tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Pan-EU brand campaigns delivering in market</div>
+          <div class="panel-meta" id="pan-eu-meta">—</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1.2fr 1fr 1fr 60px;gap:10px;align-items:center;padding-bottom:6px;border-bottom:1px solid var(--line);font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-500);font-weight:600">
+          <div>Brand</div><div>EU budget YTD</div><div>Local delivery</div><div style="text-align:right">Delta</div>
+        </div>
+        <div id="panEuRows"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MERCHANT HEALTH ROW -->
+  <div class="section">
+    <div class="scorecard-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Merchant network health</div>
+          <div class="panel-meta">Acquisition · retention · self-serve</div>
+        </div>
+        <div class="mini-grid">
+          <div class="mini-metric">
+            <div class="l">New advertisers MTD</div>
+            <div class="v" id="mn-new">—</div>
+            <div class="x g" id="mn-new-x">—</div>
+          </div>
+          <div class="mini-metric">
+            <div class="l">SMB self-serve adoption</div>
+            <div class="v" id="mn-selfserve">—</div>
+            <div class="x g" id="mn-selfserve-x">—</div>
+          </div>
+          <div class="mini-metric">
+            <div class="l">12-month retention</div>
+            <div class="v" id="mn-retention">—</div>
+            <div class="x g" id="mn-retention-x">—</div>
+          </div>
+          <div class="mini-metric">
+            <div class="l">Churn watch list</div>
+            <div class="v" id="mn-churn">—</div>
+            <div class="x a" id="mn-churn-x">—</div>
+          </div>
+        </div>
+        <div id="mn-action" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line-soft);font-size:11px;color:var(--ink-700)"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Active promotional campaigns</div>
+          <div class="panel-meta">Brand-funded · merchant-funded</div>
+        </div>
+        <div class="mini-grid">
+          <div class="mini-metric">
+            <div class="l">Brand-funded (Price Off · BOGO)</div>
+            <div class="v" id="pr-brand">—</div>
+            <div class="x n" id="pr-brand-x">—</div>
+          </div>
+          <div class="mini-metric">
+            <div class="l">Merchant-funded promos</div>
+            <div class="v" id="pr-merchant">—</div>
+            <div class="x n">Avg fee €1,250/campaign</div>
+          </div>
+          <div class="mini-metric">
+            <div class="l">Avg redemption rate</div>
+            <div class="v" id="pr-redemption">—</div>
+            <div class="x g" id="pr-redemption-x">—</div>
+          </div>
+          <div class="mini-metric">
+            <div class="l">Customer spend uplift</div>
+            <div class="v" id="pr-uplift">—</div>
+            <div class="x n">when motivated by promo</div>
+          </div>
+        </div>
+        <div id="pr-action" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line-soft);font-size:11px;color:var(--ink-700)"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIMULATION PANEL -->
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title">Growth simulation</div>
+      <div class="section-meta">Country manager levers · live impact on full year 2026</div>
+    </div>
+
+    <div class="sim-panel">
+      <div class="sim-head">
+        <div>
+          <div class="sim-title" id="sim-title">What-if simulation: full year 2026 P&amp;L impact</div>
+          <div class="sim-sub">Choose a preset or drag sliders. Impact card updates live.</div>
+        </div>
+        <button class="reset-link" onclick="resetSim()" style="color:var(--ink-500);border-color:var(--line)">Reset all sliders</button>
+      </div>
+
+      <div class="presets">
+        <button class="preset-btn active" data-preset="plan" onclick="applyPreset('plan')">Plan (base)</button>
+        <button class="preset-btn" data-preset="conservative" onclick="applyPreset('conservative')">Conservative</button>
+        <button class="preset-btn" data-preset="q4push" onclick="applyPreset('q4push')">Q4 push</button>
+        <button class="preset-btn" data-preset="macroshock" onclick="applyPreset('macroshock')">Macro shock</button>
+      </div>
+
+      <div class="sim-layout">
+        <div class="sim-controls">
+
+          <div class="sim-group local">
+            <div class="sim-group-title">
+              <span class="dot"></span>Locally controllable
+              <span class="sim-group-meta">direct P&amp;L impact</span>
+            </div>
+            <div class="slider-row" data-lever="merchant_acq">
+              <div><div class="lbl">Merchant acquisition rate</div><div class="lbl-sub">vs current run-rate</div></div>
+              <input type="range" min="-30" max="50" step="5" value="0">
+              <div class="val">0%</div>
+            </div>
+            <div class="slider-row" data-lever="smb_self_serve">
+              <div><div class="lbl">SMB self-serve adoption</div><div class="lbl-sub" id="ss-current">currently —%</div></div>
+              <input type="range" min="40" max="85" step="1" value="60">
+              <div class="val">60%</div>
+            </div>
+            <div class="slider-row" data-lever="promo_volume">
+              <div><div class="lbl">Brand-funded promo volume</div><div class="lbl-sub" id="pv-current">vs current —</div></div>
+              <input type="range" min="-30" max="80" step="5" value="0">
+              <div class="val">0%</div>
+            </div>
+            <div class="slider-row" data-lever="local_sales_hc">
+              <div><div class="lbl">Local sales HC</div><div class="lbl-sub" id="hc-current">currently — FTE</div></div>
+              <input type="range" min="5" max="70" step="1" value="28">
+              <div class="val">28</div>
+            </div>
+          </div>
+
+          <div class="sim-group influence">
+            <div class="sim-group-title">
+              <span class="dot"></span>Influences pan-EU delivery share
+              <span class="sim-group-meta">indirect impact on Brand Ads</span>
+            </div>
+            <div class="slider-row influence" data-lever="user_growth">
+              <div><div class="lbl">Engaged user growth</div><div class="lbl-sub" id="ug-current">currently —% YoY</div></div>
+              <input type="range" min="-5" max="20" step="1" value="7">
+              <div class="val">7%</div>
+            </div>
+            <div class="slider-row influence" data-lever="auction_density">
+              <div><div class="lbl">Auction density (bidders/placement)</div><div class="lbl-sub">CPG category breadth</div></div>
+              <input type="range" min="-10" max="25" step="1" value="0">
+              <div class="val">0%</div>
+            </div>
+            <div class="slider-row influence" data-lever="app_engagement">
+              <div><div class="lbl">App engagement (orders/user)</div><div class="lbl-sub">currently 2.8/month</div></div>
+              <input type="range" min="-10" max="20" step="1" value="0">
+              <div class="val">0%</div>
+            </div>
+          </div>
+
+          <div class="sim-group fixed">
+            <div class="sim-group-title">
+              <span class="dot"></span>Outside country control
+              <span class="sim-group-meta">for context only</span>
+            </div>
+            <div class="slider-row fixed">
+              <div><div class="lbl disabled">Pan-EU brand contracts</div><div class="lbl-sub">booked at HQ / agency level</div></div>
+              <input type="range" disabled value="50">
+              <div class="val">—</div>
+            </div>
+            <div class="slider-row fixed">
+              <div><div class="lbl disabled">Group pricing strategy</div><div class="lbl-sub">set by Ads &amp; Promotions org</div></div>
+              <input type="range" disabled value="50">
+              <div class="val">—</div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="impact-card">
+          <div class="impact-head">
+            <div class="impact-title">Live impact</div>
+            <div class="impact-eyebrow">FY2026 vs base</div>
+          </div>
+          <div class="impact-grid">
+            <div class="impact-metric wide">
+              <div class="lbl">Total revenue FY26</div>
+              <div class="val" id="impact-rev">—</div>
+              <div class="delta" id="impact-rev-delta">Base case</div>
+            </div>
+            <div class="impact-metric">
+              <div class="lbl">Merchant Ads</div>
+              <div class="val" id="impact-ma">—</div>
+              <div class="delta" id="impact-ma-delta">+0.0%</div>
+            </div>
+            <div class="impact-metric">
+              <div class="lbl">Brand Ads</div>
+              <div class="val" id="impact-ba">—</div>
+              <div class="delta" id="impact-ba-delta">+0.0%</div>
+            </div>
+            <div class="impact-metric">
+              <div class="lbl">Promotions</div>
+              <div class="val" id="impact-pr">—</div>
+              <div class="delta" id="impact-pr-delta">+0.0%</div>
+            </div>
+            <div class="impact-metric">
+              <div class="lbl">EBITDA</div>
+              <div class="val" id="impact-ebitda">—</div>
+              <div class="delta" id="impact-ebitda-delta">—</div>
+            </div>
+            <div class="impact-metric wide">
+              <div class="lbl">Delta to plan</div>
+              <div class="val" id="impact-delta">€0.0M</div>
+              <div class="delta" id="impact-summary">Move any slider to see impact</div>
+            </div>
+            <div class="lever-counter impact-metric wide" style="background:transparent" id="lever-counter">0 of 7 levers changed</div>
+          </div>
+
+          <div class="recon-panel">
+            <div class="recon-title" style="color:rgba(255,255,255,0.85)">Live reconciliation</div>
+            <div class="recon-row" style="color:rgba(255,255,255,0.85)">
+              <span class="lbl" style="color:rgba(255,255,255,0.7)">Engine sum = total revenue</span>
+              <span class="status pass" id="recon-1"><span class="check-dot"></span>PASS</span>
+            </div>
+            <div class="recon-row" style="color:rgba(255,255,255,0.85)">
+              <span class="lbl" style="color:rgba(255,255,255,0.7)">EBITDA margin in 40-58% guardrail</span>
+              <span class="status pass" id="recon-2"><span class="check-dot"></span>PASS</span>
+            </div>
+            <div class="recon-row" style="color:rgba(255,255,255,0.85)">
+              <span class="lbl" style="color:rgba(255,255,255,0.7)">FY revenue within ±30% of plan</span>
+              <span class="status pass" id="recon-3"><span class="check-dot"></span>PASS</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORWARD VIEW -->
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title">Forward view</div>
+      <div class="section-meta">Q3 forecast · risks · initiatives</div>
+    </div>
+
+    <div class="forward-grid">
+      <div class="forward-card">
+        <h4>Q3 2026 forecast</h4>
+        <div id="fc-q3"></div>
+      </div>
+
+      <div class="forward-card">
+        <h4>Top risks</h4>
+        <div id="fc-risks"></div>
+      </div>
+
+      <div class="forward-card">
+        <h4>Initiatives in flight</h4>
+        <div id="fc-initiatives"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-note">Country dashboard · platform-level capability · all numbers illustrative</div>
+</div>
+
+<script>
+// ─────────────────── COUNTRY DATA ───────────────────
+const COUNTRIES = {
+  DE: {
+    code:'DE', name:'Germany', flag:'🇩🇪', shortLabel:'DE',
+    eu_share:0.22, fy_revenue:60.0,
+    engine_mix:{ ma:0.54, ba:0.31, pr:0.15 },
+    ytd_progress:0.46,
+    ebitda_margin:0.525,
+    pipeline_coverage:0.87,
+    q3_forecast:17.1,
+    advertiser_count:24400,
+    sales_hc:28,
+    smb_self_serve_pct:60,
+    user_growth_pct:7,
+    new_advertisers_mtd:650,
+    new_advertisers_change:'+15% vs prior month',
+    retention:84, retention_change:'+3pp vs benchmark',
+    selfserve_change:'+8pp vs Q1',
+    churn_watch:11, churn_label:'mid-market accounts >30% decline',
+    brand_promos:41, brand_promo_lead:'Mars · Unilever · Henkel lead',
+    merchant_promos:73,
+    redemption:18.4, redemption_change:'+2.1pp vs EU avg',
+    customer_uplift:43,
+    avg_roas:6.2,
+    mn_action:'<strong style="color:var(--ink-900)">Action:</strong> 11 mid-market accounts on churn watch — predominantly bakery and casual dining. Account management reviewing this week.',
+    pr_action:'<strong style="color:var(--ink-900)">Opportunity:</strong> Brand-funded campaign count 35% below EU peer benchmark — Henkel and Unilever could absorb 2-3 more campaigns each per quarter.',
+    market_context:'#1 in delivery; competes with Lieferando in DE. Largest single country opportunity — over-indexes pan-EU brand delivery vs 22% expected share. Strong German CPG presence (Henkel, Beiersdorf) drives Brand Ads outperformance.',
+    top_advertisers:[
+      {name:'Burger King DE', seg:'NB', spend:1.82, roas:7.1},
+      {name:"Domino's DE", seg:'NB', spend:1.41, roas:6.8},
+      {name:"McDonald's DE", seg:'NB', spend:1.18, roas:6.4},
+      {name:'Subway DE', seg:'NB', spend:0.94, roas:5.9},
+      {name:'REWE Group', seg:'NB', spend:0.86, roas:6.2},
+      {name:'Edeka', seg:'NB', spend:0.75, roas:5.8},
+      {name:'Vapiano', seg:'MM', spend:0.72, roas:6.0},
+      {name:"L'Osteria", seg:'MM', spend:0.65, roas:6.5},
+      {name:'Hans im Glück', seg:'MM', spend:0.58, roas:6.9},
+      {name:'dean&david', seg:'MM', spend:0.51, roas:6.3},
+    ],
+    pan_eu_brands:[
+      {brand:'Unilever', cat:'FMCG · Personal Care', eu:4.20, share:0.24, exp:0.22},
+      {brand:'Henkel', cat:'Cleaning · DE-HQ', eu:2.10, share:0.38, exp:0.22},
+      {brand:'Beiersdorf (Nivea)', cat:'Personal Care · DE-HQ', eu:1.70, share:0.42, exp:0.22},
+      {brand:'Nestlé', cat:'FMCG · Food', eu:3.85, share:0.25, exp:0.22},
+      {brand:'P&G', cat:'FMCG · Personal Care', eu:3.80, share:0.23, exp:0.22},
+      {brand:'Mars', cat:'FMCG · Confectionery', eu:2.85, share:0.24, exp:0.22},
+      {brand:'Coca-Cola', cat:'Beverages', eu:2.90, share:0.22, exp:0.22},
+      {brand:'Mondelēz', cat:'FMCG · Snacks', eu:2.40, share:0.20, exp:0.22},
+      {brand:'Carrefour CPG', cat:'Retail · No DE presence', eu:2.50, share:0.08, exp:0.22},
+      {brand:"L'Oréal", cat:'Personal Care', eu:1.40, share:0.24, exp:0.22},
+    ],
+    forecast:{q3:[
+      {l:'Revenue forecast', v:'€17.1M'},
+      {l:'Pipeline coverage', v:'87%'},
+      {l:'Merchant Ads', v:'€9.2M'},
+      {l:'Brand Ads (incl. pan-EU)', v:'€5.3M'},
+      {l:'Promotions', v:'€2.6M'},
+      {l:'Expected EBITDA margin', v:'54%'},
+    ], risks:[
+      {l:'Bakery/casual churn (11 accounts)', v:'€-0.5M', c:'amber'},
+      {l:'Pan-EU Unilever Q3 budget cut signal', v:'€-0.4M', c:'amber'},
+      {l:'DCP attribution rollout slip (Aug→Oct)', v:'€-0.3M', c:'amber'},
+      {l:'Total downside if all crystallise', v:'€-1.2M', c:'red'},
+    ], initiatives:[
+      {l:'SMB self-serve push (target 70%)', v:'+€0.8M', c:'green'},
+      {l:'Henkel + Unilever Q4 promo pitch', v:'+€0.5M', c:'green'},
+      {l:'CPG category expansion (pet, baby)', v:'+€0.3M', c:'green'},
+      {l:'Account mgmt restructure', v:'+€0.2M', c:'green'},
+      {l:'Total upside if all execute', v:'+€1.8M', c:'green'},
+    ]},
+  },
+
+  FI: {
+    code:'FI', name:'Finland', flag:'🇫🇮', shortLabel:'FI',
+    eu_share:0.13, fy_revenue:35.4,
+    engine_mix:{ ma:0.48, ba:0.38, pr:0.14 },
+    ytd_progress:0.46,
+    ebitda_margin:0.545,
+    pipeline_coverage:0.89,
+    q3_forecast:10.1,
+    advertiser_count:26500,
+    sales_hc:16,
+    smb_self_serve_pct:72,
+    user_growth_pct:4,
+    new_advertisers_mtd:380,
+    new_advertisers_change:'+9% vs prior month',
+    retention:89, retention_change:'+8pp vs EU avg',
+    selfserve_change:'highest in EU',
+    churn_watch:6, churn_label:'mid-market accounts >30% decline',
+    brand_promos:38, brand_promo_lead:'Valio · Fazer · Unilever lead',
+    merchant_promos:95,
+    redemption:21.5, redemption_change:'+5.2pp vs EU avg',
+    customer_uplift:48,
+    avg_roas:6.5,
+    mn_action:'<strong style="color:var(--ink-900)">Note:</strong> Lowest churn and highest self-serve adoption in EU — home market dynamics. Focus on basket expansion in Brand Ads via Valio/Fazer partnerships.',
+    pr_action:'<strong style="color:var(--ink-900)">Opportunity:</strong> Highest redemption rate in EU at 21.5% — Finnish CPG brands (Valio, Fazer) under-leveraged for pan-EU campaigns; potential to export the playbook.',
+    market_context:'Wolt home market — #1 dominant position (70%+ share, Foodora retreated). Deepest retail media operation: highest brand ads share (38%) and self-serve adoption (72%) in EU. Finnish CPG brands (Valio, Fazer) over-deliver as home-market champions.',
+    top_advertisers:[
+      {name:'Hesburger', seg:'NB', spend:0.95, roas:7.4},
+      {name:'Subway FI', seg:'NB', spend:0.78, roas:6.9},
+      {name:'Kotipizza', seg:'NB', spend:0.65, roas:7.1},
+      {name:'Picnic', seg:'NB', spend:0.58, roas:6.8},
+      {name:'Burger King FI', seg:'NB', spend:0.52, roas:6.7},
+      {name:'K-Market', seg:'NB', spend:0.48, roas:6.4},
+      {name:"McDonald's FI", seg:'NB', spend:0.45, roas:6.5},
+      {name:'S-Market', seg:'NB', spend:0.40, roas:6.2},
+      {name:'Pancho Villa', seg:'MM', spend:0.32, roas:6.8},
+      {name:"Fafa's", seg:'MM', spend:0.28, roas:7.0},
+    ],
+    pan_eu_brands:[
+      {brand:'Valio', cat:'Dairy · FI-HQ', eu:1.20, share:0.62, exp:0.13},
+      {brand:'Fazer', cat:'Confectionery · FI-HQ', eu:0.85, share:0.55, exp:0.13},
+      {brand:'Unilever', cat:'FMCG · Personal Care', eu:4.20, share:0.15, exp:0.13},
+      {brand:'Arla Foods', cat:'Dairy · Nordic', eu:1.95, share:0.22, exp:0.13},
+      {brand:'Nestlé', cat:'FMCG · Food', eu:3.85, share:0.14, exp:0.13},
+      {brand:'P&G', cat:'FMCG · Personal Care', eu:3.80, share:0.12, exp:0.13},
+      {brand:'Mars', cat:'FMCG · Confectionery', eu:2.85, share:0.13, exp:0.13},
+      {brand:'Coca-Cola', cat:'Beverages', eu:2.90, share:0.13, exp:0.13},
+      {brand:'Carrefour CPG', cat:'Retail · No FI presence', eu:2.50, share:0.03, exp:0.13},
+      {brand:"L'Oréal", cat:'Personal Care', eu:1.40, share:0.11, exp:0.13},
+    ],
+    forecast:{q3:[
+      {l:'Revenue forecast', v:'€10.1M'},
+      {l:'Pipeline coverage', v:'89%'},
+      {l:'Merchant Ads', v:'€4.8M'},
+      {l:'Brand Ads (incl. pan-EU)', v:'€3.8M'},
+      {l:'Promotions', v:'€1.4M'},
+      {l:'Expected EBITDA margin', v:'56%'},
+    ], risks:[
+      {l:'Market saturation slowing growth', v:'€-0.3M', c:'amber'},
+      {l:'Carrefour CPG won\'t enter FI', v:'€-0.2M', c:'amber'},
+      {l:'Higher AppsFlyer DCP fees (Q4)', v:'€-0.2M', c:'amber'},
+      {l:'Total downside if all crystallise', v:'€-0.7M', c:'red'},
+    ], initiatives:[
+      {l:'Valio Q4 brand campaign expansion', v:'+€0.4M', c:'green'},
+      {l:'Fazer pan-EU export playbook', v:'+€0.3M', c:'green'},
+      {l:'SMB self-serve to 80%', v:'+€0.2M', c:'green'},
+      {l:'Total upside if all execute', v:'+€0.9M', c:'green'},
+    ]},
+  },
+
+  SE: {
+    code:'SE', name:'Sweden', flag:'🇸🇪', shortLabel:'SE',
+    eu_share:0.10, fy_revenue:27.2,
+    engine_mix:{ ma:0.52, ba:0.33, pr:0.15 },
+    ytd_progress:0.46,
+    ebitda_margin:0.520,
+    pipeline_coverage:0.85,
+    q3_forecast:7.8,
+    advertiser_count:19500,
+    sales_hc:14,
+    smb_self_serve_pct:65,
+    user_growth_pct:6,
+    new_advertisers_mtd:420,
+    new_advertisers_change:'+11% vs prior month',
+    retention:82, retention_change:'+1pp vs EU avg',
+    selfserve_change:'+6pp vs Q1',
+    churn_watch:9, churn_label:'casual dining accounts',
+    brand_promos:34, brand_promo_lead:'Arla · IKEA · Unilever lead',
+    merchant_promos:62,
+    redemption:17.8, redemption_change:'+1.5pp vs EU avg',
+    customer_uplift:41,
+    avg_roas:6.0,
+    mn_action:'<strong style="color:var(--ink-900)">Watch:</strong> Foodora aggressively bidding for Stockholm/Gothenburg merchants — pricing pressure on Merchant Ads bids visible in May data.',
+    pr_action:'<strong style="color:var(--ink-900)">Opportunity:</strong> IKEA Food partnership Q4 launch — first quick-service retail integration in Nordics could unlock €0.5M+ recurring.',
+    market_context:'Mature market with active competition from Foodora. #1/#2 alternating share by city. Nordic brand (Arla) and Swedish IKEA Food create distinct Brand Ads opportunity vs other Nordics. Auction density compressed in Q1-Q2 due to Foodora bid aggression.',
+    top_advertisers:[
+      {name:'Max Burgers', seg:'NB', spend:0.82, roas:7.0},
+      {name:'MAX Premium Burgers', seg:'NB', spend:0.65, roas:6.8},
+      {name:'Sibylla', seg:'NB', spend:0.55, roas:6.5},
+      {name:'ICA', seg:'NB', spend:0.50, roas:6.2},
+      {name:'Coop Sweden', seg:'NB', spend:0.46, roas:6.0},
+      {name:'Espresso House', seg:'NB', spend:0.42, roas:6.4},
+      {name:"McDonald's SE", seg:'NB', spend:0.38, roas:6.1},
+      {name:"O'Learys", seg:'MM', spend:0.32, roas:6.5},
+      {name:'Frasses', seg:'MM', spend:0.28, roas:6.7},
+      {name:'Burger King SE', seg:'NB', spend:0.25, roas:5.8},
+    ],
+    pan_eu_brands:[
+      {brand:'Arla Foods', cat:'Dairy · Nordic', eu:1.95, share:0.28, exp:0.10},
+      {brand:'IKEA Food', cat:'Retail · SE-HQ', eu:0.95, share:0.45, exp:0.10},
+      {brand:'Unilever', cat:'FMCG · Personal Care', eu:4.20, share:0.11, exp:0.10},
+      {brand:'Nestlé', cat:'FMCG · Food', eu:3.85, share:0.11, exp:0.10},
+      {brand:'P&G', cat:'FMCG · Personal Care', eu:3.80, share:0.10, exp:0.10},
+      {brand:'Mars', cat:'FMCG · Confectionery', eu:2.85, share:0.10, exp:0.10},
+      {brand:'Coca-Cola', cat:'Beverages', eu:2.90, share:0.10, exp:0.10},
+      {brand:'Mondelēz', cat:'FMCG · Snacks', eu:2.40, share:0.09, exp:0.10},
+      {brand:'Carrefour CPG', cat:'Retail · No SE presence', eu:2.50, share:0.02, exp:0.10},
+      {brand:"L'Oréal", cat:'Personal Care', eu:1.40, share:0.09, exp:0.10},
+    ],
+    forecast:{q3:[
+      {l:'Revenue forecast', v:'€7.8M'},
+      {l:'Pipeline coverage', v:'85%'},
+      {l:'Merchant Ads', v:'€4.1M'},
+      {l:'Brand Ads (incl. pan-EU)', v:'€2.5M'},
+      {l:'Promotions', v:'€1.2M'},
+      {l:'Expected EBITDA margin', v:'53%'},
+    ], risks:[
+      {l:'Foodora pricing pressure (Stockholm)', v:'€-0.5M', c:'amber'},
+      {l:'Arla EU budget reallocation to DE', v:'€-0.2M', c:'amber'},
+      {l:'IKEA Food integration delay', v:'€-0.3M', c:'amber'},
+      {l:'Total downside if all crystallise', v:'€-1.0M', c:'red'},
+    ], initiatives:[
+      {l:'IKEA Food Q4 launch', v:'+€0.5M', c:'green'},
+      {l:'Stockholm restaurant push', v:'+€0.3M', c:'green'},
+      {l:'Arla pan-Nordic activation', v:'+€0.2M', c:'green'},
+      {l:'Total upside if all execute', v:'+€1.0M', c:'green'},
+    ]},
+  },
+
+  PL: {
+    code:'PL', name:'Poland', flag:'🇵🇱', shortLabel:'PL',
+    eu_share:0.09, fy_revenue:24.5,
+    engine_mix:{ ma:0.62, ba:0.22, pr:0.16 },
+    ytd_progress:0.46,
+    ebitda_margin:0.430,
+    pipeline_coverage:0.76,
+    q3_forecast:7.2,
+    advertiser_count:18500,
+    sales_hc:13,
+    smb_self_serve_pct:48,
+    user_growth_pct:14,
+    new_advertisers_mtd:780,
+    new_advertisers_change:'+24% vs prior month',
+    retention:78, retention_change:'-3pp vs EU avg',
+    selfserve_change:'+12pp vs Q1',
+    churn_watch:18, churn_label:'first-year cohort accounts',
+    brand_promos:22, brand_promo_lead:'Coca-Cola · Mondelēz lead',
+    merchant_promos:48,
+    redemption:16.2, redemption_change:'-1.5pp vs EU avg',
+    customer_uplift:38,
+    avg_roas:5.7,
+    mn_action:'<strong style="color:var(--ink-900)">Growth focus:</strong> Highest new advertiser velocity in EU (+24% MoM) but retention 3pp below EU avg — invest in onboarding and 90-day activation programs.',
+    pr_action:'<strong style="color:var(--ink-900)">Build:</strong> Brand Ads underdeveloped (22% mix vs EU 31%) — Polish CPG (Żabka private label, CCC) yet to onboard. Brand acquisition program priority for H2.',
+    market_context:'Growth market — heavy Merchant Ads (62% mix), Brand Ads underdeveloped. #2/3 position; competes with Glovo and Pyszne.pl. High SMB acquisition velocity but retention 3pp below EU. Auction density still building in non-Warsaw cities.',
+    top_advertisers:[
+      {name:'Pizza Hut PL', seg:'NB', spend:0.62, roas:6.4},
+      {name:'KFC PL', seg:'NB', spend:0.58, roas:6.2},
+      {name:"McDonald's PL", seg:'NB', spend:0.52, roas:6.0},
+      {name:'Burger King PL', seg:'NB', spend:0.45, roas:5.9},
+      {name:'Da Grasso', seg:'NB', spend:0.38, roas:6.1},
+      {name:'Telepizza', seg:'NB', spend:0.32, roas:6.3},
+      {name:'Subway PL', seg:'NB', spend:0.28, roas:5.7},
+      {name:'Biedronka', seg:'NB', spend:0.25, roas:5.5},
+      {name:'Żabka', seg:'NB', spend:0.22, roas:5.4},
+      {name:'North Fish', seg:'MM', spend:0.18, roas:6.0},
+    ],
+    pan_eu_brands:[
+      {brand:'Unilever', cat:'FMCG · Personal Care', eu:4.20, share:0.09, exp:0.09},
+      {brand:'Nestlé', cat:'FMCG · Food', eu:3.85, share:0.10, exp:0.09},
+      {brand:'P&G', cat:'FMCG · Personal Care', eu:3.80, share:0.10, exp:0.09},
+      {brand:'Mars', cat:'FMCG · Confectionery', eu:2.85, share:0.11, exp:0.09},
+      {brand:'Coca-Cola', cat:'Beverages', eu:2.90, share:0.11, exp:0.09},
+      {brand:'Mondelēz', cat:'FMCG · Snacks · CEE strong', eu:2.40, share:0.13, exp:0.09},
+      {brand:'Henkel', cat:'Cleaning · DE-HQ, CEE present', eu:2.10, share:0.12, exp:0.09},
+      {brand:'PepsiCo', cat:'Beverages · Snacks', eu:1.85, share:0.10, exp:0.09},
+      {brand:'Carrefour CPG', cat:'Retail · No PL presence', eu:2.50, share:0.02, exp:0.09},
+      {brand:"L'Oréal", cat:'Personal Care', eu:1.40, share:0.08, exp:0.09},
+    ],
+    forecast:{q3:[
+      {l:'Revenue forecast', v:'€7.2M'},
+      {l:'Pipeline coverage', v:'76%'},
+      {l:'Merchant Ads', v:'€4.6M'},
+      {l:'Brand Ads (incl. pan-EU)', v:'€1.7M'},
+      {l:'Promotions', v:'€1.2M'},
+      {l:'Expected EBITDA margin', v:'45%'},
+    ], risks:[
+      {l:'First-year cohort churn (18 accounts)', v:'€-0.4M', c:'amber'},
+      {l:'Glovo aggressive merchant bidding', v:'€-0.5M', c:'amber'},
+      {l:'EUR/PLN headwind', v:'€-0.3M', c:'amber'},
+      {l:'Total downside if all crystallise', v:'€-1.2M', c:'red'},
+    ], initiatives:[
+      {l:'Polish CPG brand acquisition (5 targets)', v:'+€0.6M', c:'green'},
+      {l:'Warsaw + Kraków sales push', v:'+€0.4M', c:'green'},
+      {l:'90-day activation program', v:'+€0.3M', c:'green'},
+      {l:'Total upside if all execute', v:'+€1.3M', c:'green'},
+    ]},
+  },
+
+  GR: {
+    code:'GR', name:'Greece', flag:'🇬🇷', shortLabel:'GR',
+    eu_share:0.06, fy_revenue:16.3,
+    engine_mix:{ ma:0.60, ba:0.25, pr:0.15 },
+    ytd_progress:0.46,
+    ebitda_margin:0.440,
+    pipeline_coverage:0.78,
+    q3_forecast:4.7,
+    advertiser_count:13500,
+    sales_hc:9,
+    smb_self_serve_pct:52,
+    user_growth_pct:11,
+    new_advertisers_mtd:480,
+    new_advertisers_change:'+18% vs prior month',
+    retention:80, retention_change:'-1pp vs EU avg',
+    selfserve_change:'+9pp vs Q1',
+    churn_watch:10, churn_label:'island-region accounts (seasonality)',
+    brand_promos:18, brand_promo_lead:'Coca-Cola HBC · Nestlé lead',
+    merchant_promos:35,
+    redemption:19.1, redemption_change:'+2.8pp vs EU avg',
+    customer_uplift:45,
+    avg_roas:5.9,
+    mn_action:'<strong style="color:var(--ink-900)">Watch:</strong> 10 accounts on churn watch — concentrated in island regions (Crete, Rhodes) hit by Q1 weather. Seasonal pattern, expect Q3 recovery.',
+    pr_action:'<strong style="color:var(--ink-900)">Strength:</strong> Highest customer uplift in EU (45%) when motivated by promos — Greek consumers respond strongly to BOGO. Underused: only 18 brand-funded campaigns.',
+    market_context:'Smaller mature-growth market in southern EU. Coca-Cola HBC (Greek-listed bottler) over-delivers as home-region champion. Highest promo redemption-to-uplift conversion in EU. Island seasonality creates Q1 churn pattern.',
+    top_advertisers:[
+      {name:"Goody's", seg:'NB', spend:0.48, roas:6.5},
+      {name:'Everest', seg:'NB', spend:0.42, roas:6.3},
+      {name:'Sbarro', seg:'NB', spend:0.35, roas:6.0},
+      {name:"McDonald's GR", seg:'NB', spend:0.32, roas:5.9},
+      {name:'KFC GR', seg:'NB', spend:0.28, roas:5.8},
+      {name:'Coffee Island', seg:'NB', spend:0.25, roas:6.4},
+      {name:'Mikel Coffee', seg:'NB', spend:0.22, roas:6.2},
+      {name:"Domino's GR", seg:'NB', spend:0.18, roas:5.6},
+      {name:'Pizza Fan', seg:'MM', spend:0.15, roas:6.1},
+      {name:'Bertelloni', seg:'MM', spend:0.12, roas:6.3},
+    ],
+    pan_eu_brands:[
+      {brand:'Coca-Cola HBC', cat:'Beverages · GR-listed', eu:1.50, share:0.32, exp:0.06},
+      {brand:'Unilever', cat:'FMCG · Personal Care', eu:4.20, share:0.07, exp:0.06},
+      {brand:'Nestlé', cat:'FMCG · Food', eu:3.85, share:0.08, exp:0.06},
+      {brand:'P&G', cat:'FMCG · Personal Care', eu:3.80, share:0.06, exp:0.06},
+      {brand:'Mars', cat:'FMCG · Confectionery', eu:2.85, share:0.06, exp:0.06},
+      {brand:'Coca-Cola', cat:'Beverages', eu:2.90, share:0.08, exp:0.06},
+      {brand:'Mondelēz', cat:'FMCG · Snacks', eu:2.40, share:0.05, exp:0.06},
+      {brand:'PepsiCo', cat:'Beverages · Snacks', eu:1.85, share:0.05, exp:0.06},
+      {brand:'Carrefour CPG', cat:'Retail · No GR presence', eu:2.50, share:0.01, exp:0.06},
+      {brand:"L'Oréal", cat:'Personal Care', eu:1.40, share:0.06, exp:0.06},
+    ],
+    forecast:{q3:[
+      {l:'Revenue forecast', v:'€4.7M'},
+      {l:'Pipeline coverage', v:'78%'},
+      {l:'Merchant Ads', v:'€2.9M'},
+      {l:'Brand Ads (incl. pan-EU)', v:'€1.2M'},
+      {l:'Promotions', v:'€0.7M'},
+      {l:'Expected EBITDA margin', v:'46%'},
+    ], risks:[
+      {l:'Island region churn (10 accounts)', v:'€-0.2M', c:'amber'},
+      {l:'Tourism softness late-Q3', v:'€-0.3M', c:'amber'},
+      {l:'efood (Delivery Hero) bid pressure', v:'€-0.2M', c:'amber'},
+      {l:'Total downside if all crystallise', v:'€-0.7M', c:'red'},
+    ], initiatives:[
+      {l:'BOGO promo expansion (Coca-Cola HBC)', v:'+€0.3M', c:'green'},
+      {l:'Athens café chain acquisition', v:'+€0.2M', c:'green'},
+      {l:'Greek CPG brand onboarding', v:'+€0.2M', c:'green'},
+      {l:'Total upside if all execute', v:'+€0.7M', c:'green'},
+    ]},
+  },
+};
+
+const COUNTRY_ORDER = ['DE','FI','SE','PL','GR'];
+let currentCountry = 'DE';
+let charts = { trend:null, mix:null, sparkMa:null, sparkBa:null, sparkPr:null };
+
+// ─────────────────── TREND GENERATION ───────────────────
+// Relative seasonality pattern (Jul-prev → Jun-current, last value is partial month)
+const SEASON_MA = [0.075, 0.078, 0.085, 0.093, 0.099, 0.118, 0.090, 0.096, 0.102, 0.105, 0.108, 0.055];
+const SEASON_BA = [0.055, 0.061, 0.073, 0.085, 0.099, 0.128, 0.090, 0.102, 0.110, 0.119, 0.128, 0.058];
+const SEASON_PR = [0.055, 0.063, 0.074, 0.097, 0.117, 0.158, 0.087, 0.094, 0.100, 0.104, 0.114, 0.052];
+
+function generateTrend(c){
+  const fy_ma = c.fy_revenue * c.engine_mix.ma;
+  const fy_ba = c.fy_revenue * c.engine_mix.ba;
+  const fy_pr = c.fy_revenue * c.engine_mix.pr;
+  return {
+    ma: SEASON_MA.map(p => fy_ma * p * 1.10),
+    ba: SEASON_BA.map(p => fy_ba * p * 1.10),
+    pr: SEASON_PR.map(p => fy_pr * p * 1.10),
+  };
+}
+
+// ─────────────────── FORMATTERS ───────────────────
+function fmtM(v){ return '€' + v.toFixed(1) + 'M'; }
+function fmtM2(v){ return '€' + v.toFixed(2) + 'M'; }
+function fmtN(v){ return v.toLocaleString('en-GB'); }
+function fmtPct(v){ return (v>=0?'+':'')+(v*100).toFixed(1)+'%'; }
+function fmtDeltaM(v){ return (v>=0?'+€':'-€')+Math.abs(v).toFixed(2)+'M'; }
+
+// ─────────────────── COUNTRY TOGGLE ───────────────────
+function buildCountryToggle(){
+  const root = document.getElementById('countryToggle');
+  root.innerHTML = '';
+  COUNTRY_ORDER.forEach(code => {
+    const c = COUNTRIES[code];
+    const btn = document.createElement('button');
+    btn.className = 'country-pill' + (code === currentCountry ? ' active' : '');
+    btn.dataset.code = code;
+    btn.innerHTML = `<span class="flag">${c.flag}</span>${c.name}`;
+    btn.onclick = () => switchCountry(code);
+    root.appendChild(btn);
+  });
+}
+
+function switchCountry(code){
+  currentCountry = code;
+  // Update active state
+  document.querySelectorAll('.country-pill').forEach(b => {
+    b.classList.toggle('active', b.dataset.code === code);
+  });
+  renderCountry();
+  resetSim();
+}
+
+// ─────────────────── RENDER ───────────────────
+function renderCountry(){
+  const c = COUNTRIES[currentCountry];
+  const tr = generateTrend(c);
+
+  // Title and context
+  document.getElementById('page-title').textContent = `${c.name} country P&L & growth simulator`;
+  document.getElementById('market-context-body').textContent = c.market_context;
+
+  // YTD figures
+  const ytd_ma = tr.ma.slice(6).reduce((s,v)=>s+v,0);
+  const ytd_ba = tr.ba.slice(6).reduce((s,v)=>s+v,0);
+  const ytd_pr = tr.pr.slice(6).reduce((s,v)=>s+v,0);
+  const ytd_total = ytd_ma + ytd_ba + ytd_pr;
+  const ebitda_ytd = ytd_total * c.ebitda_margin;
+
+  // Hero KPIs
+  document.getElementById('kpi-revenue').textContent = fmtM(ytd_total);
+  document.getElementById('kpi-revenue-sub').innerHTML = `<span class="chip pos">+4% vs plan</span><span class="chip pos">+${Math.round(c.user_growth_pct*5+15)}% YoY</span>`;
+  document.getElementById('kpi-advertisers').textContent = fmtN(c.advertiser_count);
+  document.getElementById('kpi-advertisers-sub').innerHTML = `<span class="chip pos">+${c.new_advertisers_mtd} MTD</span>`;
+  document.getElementById('kpi-ebitda').textContent = fmtM(ebitda_ytd);
+  document.getElementById('kpi-ebitda-sub').innerHTML = `<span class="chip pos">${(c.ebitda_margin*100).toFixed(1)}% margin</span>`;
+  document.getElementById('kpi-roas').textContent = c.avg_roas.toFixed(1) + '×';
+  document.getElementById('kpi-roas-sub').innerHTML = `<span class="chip pos">vs 6.0× target</span>`;
+  document.getElementById('kpi-pipeline').textContent = (c.pipeline_coverage*100).toFixed(0) + '%';
+  document.getElementById('kpi-pipeline-sub').innerHTML = `<span class="chip flat">€${(c.q3_forecast*c.pipeline_coverage).toFixed(1)}M booked</span>`;
+
+  // Engine cards
+  const mtd_ma = tr.ma[11], qtd_ma = tr.ma[9] + tr.ma[10] + tr.ma[11];
+  const mtd_ba = tr.ba[11], qtd_ba = tr.ba[9] + tr.ba[10] + tr.ba[11];
+  const mtd_pr = tr.pr[11], qtd_pr = tr.pr[9] + tr.pr[10] + tr.pr[11];
+  document.getElementById('eng-ma-rev').textContent = fmtM(ytd_ma);
+  document.getElementById('eng-ma-chips').innerHTML = `<span class="chip pos" style="font-size:10px">+3% vs plan</span> <span class="chip pos" style="font-size:10px">+38% YoY</span>`;
+  document.getElementById('eng-ma-mtd').textContent = fmtM2(mtd_ma);
+  document.getElementById('eng-ma-qtd').textContent = fmtM(qtd_ma);
+  document.getElementById('eng-ma-merchants').textContent = fmtN(c.advertiser_count);
+  document.getElementById('eng-ma-roas').textContent = c.avg_roas.toFixed(1) + '×';
+
+  document.getElementById('eng-ba-rev').textContent = fmtM(ytd_ba);
+  document.getElementById('eng-ba-chips').innerHTML = `<span class="chip pos" style="font-size:10px">+9% vs plan</span> <span class="chip pos" style="font-size:10px">+92% YoY</span>`;
+  document.getElementById('eng-ba-mtd').textContent = fmtM2(mtd_ba);
+  document.getElementById('eng-ba-qtd').textContent = fmtM(qtd_ba);
+  const brand_count = Math.round(c.fy_revenue * 1.6);
+  document.getElementById('eng-ba-brands').textContent = brand_count;
+  document.getElementById('eng-ba-share').textContent = (c.eu_share*100).toFixed(0) + '%+';
+
+  document.getElementById('eng-pr-rev').textContent = fmtM(ytd_pr);
+  document.getElementById('eng-pr-chips').innerHTML = `<span class="chip flat" style="font-size:10px">+1% vs plan</span> <span class="chip pos" style="font-size:10px">+65% YoY</span>`;
+  document.getElementById('eng-pr-mtd').textContent = fmtM2(mtd_pr);
+  document.getElementById('eng-pr-qtd').textContent = fmtM(qtd_pr);
+  document.getElementById('eng-pr-campaigns').textContent = c.brand_promos + c.merchant_promos;
+  document.getElementById('eng-pr-redemption').textContent = c.redemption.toFixed(1) + '%';
+
+  // Top advertisers
+  document.getElementById('top-advertisers-meta').textContent = c.name + ' accounts';
+  document.getElementById('top-advertisers-body').innerHTML = c.top_advertisers.map(a => 
+    `<tr><td>${a.name}</td><td><span class="seg ${a.seg.toLowerCase()}">${a.seg}</span></td><td class="r">€${a.spend.toFixed(2)}M</td><td class="r">${a.roas.toFixed(1)}×</td></tr>`
+  ).join('');
+
+  // Pan-EU brands
+  const exp_pct = Math.round(c.eu_share*100);
+  document.getElementById('pan-eu-meta').textContent = `Delivered share · vs expected (${exp_pct}%)`;
+  const maxScale = Math.max(...c.pan_eu_brands.map(b => b.share), c.eu_share) * 1.4;
+  document.getElementById('panEuRows').innerHTML = c.pan_eu_brands.map(b => {
+    const delivered = b.eu * b.share;
+    const delta = (b.share - b.exp) * 100;
+    const deltaClass = delta > 1 ? 'pos' : (delta < -1 ? 'neg' : 'flat');
+    const deltaTxt = (delta > 0 ? '+' : '') + delta.toFixed(0) + 'pp';
+    const widthActual = Math.min(b.share / maxScale * 100, 100);
+    const positionExpected = Math.min(b.exp / maxScale * 100, 100);
+    return `<div class="pan-eu-row">
+      <div class="brand">${b.brand}<span class="cat">${b.cat}</span></div>
+      <div>€${b.eu.toFixed(2)}M</div>
+      <div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:11px">
+          <span>€${delivered.toFixed(2)}M</span><span style="color:var(--ink-500)">${(b.share*100).toFixed(0)}%</span>
+        </div>
+        <div class="delivery-bar">
+          <div class="actual" style="width:${widthActual}%"></div>
+          <div class="expected" style="left:${positionExpected}%"></div>
+        </div>
+      </div>
+      <div style="text-align:right"><span class="delta-pill ${deltaClass}">${deltaTxt}</span></div>
+    </div>`;
+  }).join('');
+
+  // Merchant network
+  document.getElementById('mn-new').textContent = fmtN(c.new_advertisers_mtd);
+  document.getElementById('mn-new-x').textContent = c.new_advertisers_change;
+  document.getElementById('mn-selfserve').textContent = c.smb_self_serve_pct + '%';
+  document.getElementById('mn-selfserve-x').textContent = c.selfserve_change;
+  document.getElementById('mn-retention').textContent = c.retention + '%';
+  document.getElementById('mn-retention-x').textContent = c.retention_change;
+  document.getElementById('mn-churn').textContent = c.churn_watch;
+  document.getElementById('mn-churn-x').textContent = c.churn_label;
+  document.getElementById('mn-action').innerHTML = c.mn_action;
+
+  // Promo
+  document.getElementById('pr-brand').textContent = c.brand_promos;
+  document.getElementById('pr-brand-x').textContent = c.brand_promo_lead;
+  document.getElementById('pr-merchant').textContent = c.merchant_promos;
+  document.getElementById('pr-redemption').textContent = c.redemption.toFixed(1) + '%';
+  document.getElementById('pr-redemption-x').textContent = c.redemption_change;
+  document.getElementById('pr-uplift').textContent = '+' + c.customer_uplift + '%';
+  document.getElementById('pr-action').innerHTML = c.pr_action;
+
+  // Simulation defaults
+  document.getElementById('ss-current').textContent = 'currently ' + c.smb_self_serve_pct + '%';
+  document.getElementById('pv-current').textContent = 'vs current ' + c.brand_promos + ' active';
+  document.getElementById('hc-current').textContent = 'currently ' + c.sales_hc + ' FTE';
+  document.getElementById('ug-current').textContent = 'currently ' + c.user_growth_pct + '% YoY';
+
+  // Set slider defaults
+  document.querySelector('.slider-row[data-lever="smb_self_serve"] input').value = c.smb_self_serve_pct;
+  document.querySelector('.slider-row[data-lever="smb_self_serve"] .val').textContent = c.smb_self_serve_pct + '%';
+  document.querySelector('.slider-row[data-lever="local_sales_hc"] input').value = c.sales_hc;
+  document.querySelector('.slider-row[data-lever="local_sales_hc"] .val').textContent = c.sales_hc;
+  document.querySelector('.slider-row[data-lever="user_growth"] input').value = c.user_growth_pct;
+  document.querySelector('.slider-row[data-lever="user_growth"] .val').textContent = c.user_growth_pct + '%';
+
+  // Forecast
+  document.getElementById('fc-q3').innerHTML = c.forecast.q3.map(item => 
+    `<div class="item"><div class="lbl">${item.l}</div><div class="val">${item.v}</div></div>`).join('');
+  document.getElementById('fc-risks').innerHTML = c.forecast.risks.map(item =>
+    `<div class="item"><div class="lbl">${item.l}</div><div class="val" style="color:var(--${item.c})">${item.v}</div></div>`).join('');
+  document.getElementById('fc-initiatives').innerHTML = c.forecast.initiatives.map(item =>
+    `<div class="item"><div class="lbl">${item.l}</div><div class="val" style="color:var(--${item.c})">${item.v}</div></div>`).join('');
+
+  // Recreate charts
+  renderCharts(c, tr);
+
+  // Recompute simulation
+  recompute();
+}
+
+// ─────────────────── CHARTS ───────────────────
+function renderCharts(c, tr){
+  // Destroy existing
+  Object.values(charts).forEach(ch => { if(ch) ch.destroy(); });
+
+  const MONTHS_12 = ['Jul 25','Aug','Sep','Oct','Nov','Dec','Jan 26','Feb','Mar','Apr','May','Jun'];
+
+  // Sparklines
+  const sparkOpts = {
+    type:'line',
+    options:{
+      responsive:false, maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{enabled:false}},
+      scales:{x:{display:false},y:{display:false}},
+      elements:{point:{radius:0},line:{borderWidth:2,tension:0.35}}
+    }
+  };
+  function spark(id, data, color, key){
+    const ctx = document.getElementById(id);
+    if(!ctx) return null;
+    ctx.width = 100; ctx.height = 36;
+    return new Chart(ctx, {...sparkOpts, data:{
+      labels: data.map((_,i)=>i),
+      datasets:[{data, borderColor:color, fill:false}]
+    }});
+  }
+  charts.sparkMa = spark('spark-ma', tr.ma, '#5046B3');
+  charts.sparkBa = spark('spark-ba', tr.ba, '#009DE0');
+  charts.sparkPr = spark('spark-pr', tr.pr, '#1B7F3A');
+
+  // Trend chart
+  charts.trend = new Chart(document.getElementById('trendChart'), {
+    type:'line',
+    data:{
+      labels: MONTHS_12,
+      datasets:[
+        {label:'Merchant Ads', data:tr.ma, borderColor:'#5046B3', backgroundColor:'rgba(80,70,179,0.18)', fill:true, tension:0.3, borderWidth:2, pointRadius:0},
+        {label:'Brand Ads', data:tr.ba, borderColor:'#009DE0', backgroundColor:'rgba(0,157,224,0.18)', fill:true, tension:0.3, borderWidth:2, pointRadius:0},
+        {label:'Promotions', data:tr.pr, borderColor:'#1B7F3A', backgroundColor:'rgba(27,127,58,0.18)', fill:true, tension:0.3, borderWidth:2, pointRadius:0},
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          mode:'index', intersect:false,
+          backgroundColor:'#0E1116', titleFont:{family:'Inter',size:12,weight:'600'},
+          bodyFont:{family:'Inter',size:12}, padding:10, cornerRadius:8,
+          callbacks:{label:c=>c.dataset.label+': €'+c.parsed.y.toFixed(2)+'M'}
+        }
+      },
+      scales:{
+        x:{grid:{display:false},border:{display:false},ticks:{font:{family:'Inter',size:10},color:'#9AA0A8'}},
+        y:{stacked:true,grid:{color:'#F1F3F5'},border:{display:false},ticks:{font:{family:'Inter',size:10},color:'#9AA0A8',callback:v=>'€'+v+'M'}}
+      }
+    }
+  });
+
+  // Mix donut (YTD only — last 6 months)
+  const ytd_ma = tr.ma.slice(6).reduce((s,v)=>s+v,0);
+  const ytd_ba = tr.ba.slice(6).reduce((s,v)=>s+v,0);
+  const ytd_pr = tr.pr.slice(6).reduce((s,v)=>s+v,0);
+  charts.mix = new Chart(document.getElementById('mixChart'), {
+    type:'doughnut',
+    data:{
+      labels:['Merchant Ads','Brand Ads','Promotions'],
+      datasets:[{data:[ytd_ma, ytd_ba, ytd_pr], backgroundColor:['#5046B3','#009DE0','#1B7F3A'], borderWidth:0}]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false, cutout:'62%',
+      plugins:{
+        legend:{position:'bottom', labels:{font:{family:'Inter',size:11},color:'#3A3F47',boxWidth:12,padding:10}},
+        tooltip:{
+          backgroundColor:'#0E1116',titleFont:{family:'Inter',size:12,weight:'600'},
+          bodyFont:{family:'Inter',size:12},padding:10,cornerRadius:8,
+          callbacks:{label:c=>c.label+': €'+c.parsed.toFixed(1)+'M ('+(c.parsed/(ytd_ma+ytd_ba+ytd_pr)*100).toFixed(0)+'%)'}
+        }
+      }
+    }
+  });
+}
+
+// ─────────────────── SIMULATION ───────────────────
+function getBaseSliders(){
+  const c = COUNTRIES[currentCountry];
+  return {
+    merchant_acq: 0,
+    smb_self_serve: c.smb_self_serve_pct,
+    promo_volume: 0,
+    local_sales_hc: c.sales_hc,
+    user_growth: c.user_growth_pct,
+    auction_density: 0,
+    app_engagement: 0,
+  };
+}
+
+let sliders = {};
+
+function recompute(){
+  const c = COUNTRIES[currentCountry];
+  const base = getBaseSliders();
+  
+  // Compound multiplicative lifts, smaller per-lever sensitivities
+  const merch_lift = (sliders.merchant_acq * 0.004) +
+                     ((sliders.smb_self_serve - base.smb_self_serve) * 0.005) +
+                     ((sliders.local_sales_hc - base.local_sales_hc) * 0.004);
+  
+  const promo_lift = sliders.promo_volume * 0.007;
+  
+  const share_lift = ((sliders.user_growth - base.user_growth) * 0.007) +
+                     (sliders.auction_density * 0.005) +
+                     (sliders.app_engagement * 0.004);
+  
+  // Apply
+  const fy_ma_base = c.fy_revenue * c.engine_mix.ma;
+  const fy_ba_base = c.fy_revenue * c.engine_mix.ba;
+  const fy_pr_base = c.fy_revenue * c.engine_mix.pr;
+  
+  const ma = fy_ma_base * (1 + merch_lift);
+  const pr = fy_pr_base * (1 + promo_lift);
+  const ba = fy_ba_base * (1 + share_lift);
+  const total = ma + ba + pr;
+  const base_total = c.fy_revenue;
+  const delta_total = total - base_total;
+  
+  // EBITDA: incremental at 80% pass-through
+  const base_ebitda = base_total * c.ebitda_margin;
+  const ebitda = base_ebitda + delta_total * 0.80;
+  const ebitda_margin = ebitda / total;
+
+  // Update display
+  document.getElementById('impact-rev').textContent = fmtM(total);
+  const revDelta = document.getElementById('impact-rev-delta');
+  if (Math.abs(delta_total) < 0.01) {
+    revDelta.textContent = 'Base case';
+    revDelta.className = 'delta';
+  } else {
+    revDelta.textContent = fmtDeltaM(delta_total) + ' (' + fmtPct(delta_total/base_total) + ')';
+    revDelta.className = 'delta ' + (delta_total > 0 ? 'pos' : 'neg');
+  }
+
+  document.getElementById('impact-ma').textContent = fmtM(ma);
+  document.getElementById('impact-ma-delta').textContent = fmtPct(merch_lift);
+  document.getElementById('impact-ma-delta').className = 'delta ' + (merch_lift > 0.001 ? 'pos' : merch_lift < -0.001 ? 'neg' : '');
+
+  document.getElementById('impact-ba').textContent = fmtM(ba);
+  document.getElementById('impact-ba-delta').textContent = fmtPct(share_lift);
+  document.getElementById('impact-ba-delta').className = 'delta ' + (share_lift > 0.001 ? 'pos' : share_lift < -0.001 ? 'neg' : '');
+
+  document.getElementById('impact-pr').textContent = fmtM(pr);
+  document.getElementById('impact-pr-delta').textContent = fmtPct(promo_lift);
+  document.getElementById('impact-pr-delta').className = 'delta ' + (promo_lift > 0.001 ? 'pos' : promo_lift < -0.001 ? 'neg' : '');
+
+  document.getElementById('impact-ebitda').textContent = fmtM(ebitda);
+  document.getElementById('impact-ebitda-delta').textContent = (ebitda_margin*100).toFixed(1) + '% margin';
+
+  document.getElementById('impact-delta').textContent = fmtDeltaM(delta_total);
+  let summary = 'Move any slider to see impact';
+  if (delta_total > 0.01) summary = 'Outperforming plan by ' + fmtDeltaM(delta_total);
+  else if (delta_total < -0.01) summary = 'Below plan by ' + fmtDeltaM(delta_total);
+  document.getElementById('impact-summary').textContent = summary;
+  document.getElementById('impact-summary').className = 'delta ' + (delta_total > 0.01 ? 'pos' : delta_total < -0.01 ? 'neg' : '');
+
+  // Lever counter
+  let changed = 0;
+  Object.keys(base).forEach(k => { if (Math.abs(sliders[k] - base[k]) > 0.5) changed++; });
+  document.getElementById('lever-counter').textContent = changed + ' of 7 levers changed';
+
+  // Reconciliation checks
+  const r1 = document.getElementById('recon-1');
+  const sumOk = Math.abs((ma+ba+pr) - total) < 0.01;
+  r1.className = 'status ' + (sumOk ? 'pass' : 'fail');
+  r1.innerHTML = `<span class="check-dot"></span>${sumOk ? 'PASS' : 'FAIL'}`;
+
+  const r2 = document.getElementById('recon-2');
+  const marginOk = ebitda_margin >= 0.40 && ebitda_margin <= 0.58;
+  r2.className = 'status ' + (marginOk ? 'pass' : 'flag');
+  r2.innerHTML = `<span class="check-dot"></span>${marginOk ? 'PASS' : 'FLAG'}`;
+
+  const r3 = document.getElementById('recon-3');
+  const revOk = Math.abs(delta_total/base_total) <= 0.30;
+  r3.className = 'status ' + (revOk ? 'pass' : 'flag');
+  r3.innerHTML = `<span class="check-dot"></span>${revOk ? 'PASS' : 'FLAG'}`;
+}
+
+function attachSliders(){
+  document.querySelectorAll('.slider-row[data-lever]').forEach(row => {
+    const lever = row.dataset.lever;
+    const input = row.querySelector('input[type=range]');
+    const val = row.querySelector('.val');
+    input.addEventListener('input', () => {
+      sliders[lever] = parseFloat(input.value);
+      if (lever === 'local_sales_hc') val.textContent = input.value;
+      else val.textContent = input.value + '%';
+      // Deactivate preset highlighting
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      recompute();
+    });
+  });
+}
+
+function applyPreset(name){
+  const c = COUNTRIES[currentCountry];
+  const base = getBaseSliders();
+  let p;
+  switch(name){
+    case 'plan': p = base; break;
+    case 'conservative': p = {
+      merchant_acq: -15, smb_self_serve: base.smb_self_serve - 3,
+      promo_volume: -10, local_sales_hc: base.local_sales_hc - 2,
+      user_growth: base.user_growth - 2, auction_density: -3, app_engagement: -3
+    }; break;
+    case 'q4push': p = {
+      merchant_acq: 20, smb_self_serve: base.smb_self_serve + 5,
+      promo_volume: 35, local_sales_hc: base.local_sales_hc + 4,
+      user_growth: base.user_growth + 2, auction_density: 8, app_engagement: 6
+    }; break;
+    case 'macroshock': p = {
+      merchant_acq: -25, smb_self_serve: base.smb_self_serve - 4,
+      promo_volume: -20, local_sales_hc: base.local_sales_hc - 1,
+      user_growth: base.user_growth - 4, auction_density: -6, app_engagement: -5
+    }; break;
+  }
+  sliders = {...p};
+  // Update slider DOM
+  document.querySelectorAll('.slider-row[data-lever]').forEach(row => {
+    const lever = row.dataset.lever;
+    const input = row.querySelector('input[type=range]');
+    const val = row.querySelector('.val');
+    input.value = sliders[lever];
+    if (lever === 'local_sales_hc') val.textContent = input.value;
+    else val.textContent = input.value + '%';
+  });
+  // Highlight
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === name));
+  recompute();
+}
+
+function resetSim(){
+  sliders = getBaseSliders();
+  document.querySelectorAll('.slider-row[data-lever]').forEach(row => {
+    const lever = row.dataset.lever;
+    const input = row.querySelector('input[type=range]');
+    const val = row.querySelector('.val');
+    input.value = sliders[lever];
+    if (lever === 'local_sales_hc') val.textContent = input.value;
+    else val.textContent = input.value + '%';
+  });
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === 'plan'));
+  recompute();
+}
+
+// ─────────────────── INIT ───────────────────
+buildCountryToggle();
+attachSliders();
+sliders = getBaseSliders();
+renderCountry();
+</script>
+</body>
+</html>
